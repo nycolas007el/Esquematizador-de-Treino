@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+dados_treino.json
+node_modules/
+.expo/
+mobile-flutter/build/
+mobile-flutter/.dart_tool/

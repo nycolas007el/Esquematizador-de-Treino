@@ -1,0 +1,23 @@
+{
+  "name": "Esquematizador de Treino",
+  "short_name": "Treino",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#000080",
+  "theme_color": "#007fff",
+  "description": "Montagem e acompanhamento de treinos, series por grupo muscular e metas de cardio.",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

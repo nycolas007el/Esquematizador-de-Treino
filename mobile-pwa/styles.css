@@ -1,0 +1,107 @@
+:root {
+  --bg-60: #000080;      /* 60% Azul Escuro */
+  --surface-30: #007fff; /* 30% Azul Claro */
+  --accent-10: #4d4d4d;  /* 10% Cinza */
+  --text: #ffffff;
+  --muted: #e2e8f0;
+}
+
+* { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+
+body {
+  margin: 0;
+  background: var(--bg-60);
+  color: var(--text);
+  padding-bottom: 76px;
+}
+
+.topbar {
+  background: var(--surface-30);
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--accent-10);
+}
+
+.topbar h1 { margin: 0; font-size: 1.1rem; }
+.badge { font-size: 0.8rem; background: var(--accent-10); padding: 4px 10px; border-radius: 999px; }
+
+.container { padding: 16px; max-width: 720px; margin: 0 auto; }
+h2 { font-size: 1rem; margin: 12px 0 8px; }
+
+.tab { display: none; }
+.tab.active { display: block; }
+
+.card {
+  background: var(--surface-30);
+  border: 1.5px solid var(--accent-10);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+
+label { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 10px; }
+input, select {
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--accent-10);
+  background: var(--bg-60);
+  color: var(--text);
+}
+
+.btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent-10);
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.progress-track {
+  width: 100%;
+  height: 12px;
+  background: var(--bg-60);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 8px 0 4px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent-10);
+  border-radius: 999px;
+}
+
+.series-row { margin-bottom: 10px; }
+.series-head { display: flex; justify-content: space-between; font-size: 0.88rem; }
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--surface-30);
+  border-top: 2px solid var(--accent-10);
+  display: flex;
+  padding: 8px;
+  gap: 8px;
+}
+
+.nav-btn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.nav-btn.active { background: var(--accent-10); }

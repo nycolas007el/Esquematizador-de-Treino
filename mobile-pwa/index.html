@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#007fff" />
+  <title>Esquematizador de Treino</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Esquematizador de Treino</h1>
+    <span id="periodo-atual" class="badge"></span>
+  </header>
+
+  <main class="container">
+    <section id="tab-dashboard" class="tab active">
+      <h2>Cardio</h2>
+      <div id="cardio-cards" class="grid-3"></div>
+
+      <h2>Volume Mensal de Series</h2>
+      <div id="series-list" class="card list-card"></div>
+    </section>
+
+    <section id="tab-registrar" class="tab">
+      <div class="card">
+        <h2>Registrar Series</h2>
+        <label>Data <input type="date" id="reg-s-data" /></label>
+        <label>Grupo Muscular <select id="reg-s-grupo"></select></label>
+        <label>Exercicio <input type="text" id="reg-s-exercicio" placeholder="Ex: Supino Reto" /></label>
+        <label>Series <input type="number" id="reg-s-qtd" value="4" min="1" /></label>
+        <button class="btn" onclick="salvarSeries()">Salvar Series</button>
+      </div>
+
+      <div class="card">
+        <h2>Registrar Cardio</h2>
+        <label>Data <input type="date" id="reg-c-data" /></label>
+        <label>Tipo <input type="text" id="reg-c-tipo" value="Corrida" /></label>
+        <label>Minutos / Valor <input type="number" id="reg-c-valor" value="30" min="1" step="0.5" /></label>
+        <button class="btn" onclick="salvarCardio()">Salvar Cardio</button>
+      </div>
+    </section>
+
+    <section id="tab-metas" class="tab">
+      <div class="card">
+        <h2>Meta Mensal de Series</h2>
+        <label>Mes (YYYY-MM) <input type="text" id="meta-s-mes" /></label>
+        <label>Grupo Muscular <select id="meta-s-grupo"></select></label>
+        <label>Meta de Series <input type="number" id="meta-s-valor" value="40" min="0" /></label>
+        <button class="btn" onclick="salvarMetaSeries()">Salvar Meta de Series</button>
+      </div>
+
+      <div class="card">
+        <h2>Meta de Cardio</h2>
+        <label>Nivel
+          <select id="meta-c-nivel">
+            <option value="diaria">Diaria</option>
+            <option value="semanal">Semanal</option>
+            <option value="mensal">Mensal</option>
+          </select>
+        </label>
+        <label>Periodo <input type="text" id="meta-c-periodo" /></label>
+        <label>Meta (minutos) <input type="number" id="meta-c-valor" value="30" min="0" step="0.5" /></label>
+        <button class="btn" onclick="salvarMetaCardio()">Salvar Meta de Cardio</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="trocarAba('dashboard', this)">Dashboard</button>
+    <button class="nav-btn" onclick="trocarAba('registrar', this)">Registrar</button>
+    <button class="nav-btn" onclick="trocarAba('metas', this)">Metas</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Esquematizador de Treino",
+    "slug": "esquematizador-de-treino",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "backgroundColor": "#000080",
+    "android": {
+      "package": "com.esquematizador.treino"
+    }
+  }
+}

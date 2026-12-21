@@ -1,0 +1,14 @@
+name: esquematizador_de_treino
+description: Esquematizador de Treino - Volume e Cardio com tema 60/30/10.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.2.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
