@@ -10,19 +10,40 @@
 </head>
 <body>
   <header class="topbar">
-    <h1>Esquematizador de Treino</h1>
-    <span id="periodo-atual" class="badge"></span>
+    <div>
+      <h1>Esquematizador de Treino</h1>
+      <span id="periodo-atual" class="sub-badge"></span>
+    </div>
+    <button class="pill-btn" onclick="abrirTimerModal()">⏱ Descanso</button>
   </header>
 
   <main class="container">
-    <section id="tab-dashboard" class="tab active">
-      <h2>Cardio</h2>
+    <!-- ABA 1: TREINO DE HOJE (WORKOUT PLAYER) -->
+    <section id="tab-hoje" class="tab active">
+      <div class="card">
+        <div class="row-between">
+          <h2>Treino de Hoje</h2>
+          <select id="dia-rotina" class="compact-select" onchange="renderTreinoHoje()"></select>
+        </div>
+        <p class="muted-text" id="rotina-desc"></p>
+        <div id="checklist-hoje"></div>
+        <button class="btn" onclick="registrarTreinoCompletoHoje()">✅ Concluir & Registrar Todas as Series do Dia</button>
+      </div>
+    </section>
+
+    <!-- ABA 2: DASHBOARD -->
+    <section id="tab-dashboard" class="tab">
+      <h2>Cardio (Diario / Semanal / Mensal)</h2>
       <div id="cardio-cards" class="grid-3"></div>
 
-      <h2>Volume Mensal de Series</h2>
+      <div class="row-between">
+        <h2>Volume Mensal de Series</h2>
+        <span id="resumo-geral-series" class="badge"></span>
+      </div>
       <div id="series-list" class="card list-card"></div>
     </section>
 
+    <!-- ABA 3: REGISTRAR MANUAL -->
     <section id="tab-registrar" class="tab">
       <div class="card">
         <h2>Registrar Series</h2>
@@ -42,7 +63,14 @@
       </div>
     </section>
 
+    <!-- ABA 4: METAS & BACKUP -->
     <section id="tab-metas" class="tab">
+      <div class="card">
+        <h2>Preset Rapido</h2>
+        <p class="muted-text">Aplica suas metas mensais exatas (100 Quad/Post/Glut, 90 Pant, 70 Peito/Costas, 30 Bic/Tric/Abd, 15 Anteb, 20 Ombros) no mes atual.</p>
+        <button class="btn" onclick="aplicarMetasUpperLower()">⚡ Carregar Minhas Metas do Mes</button>
+      </div>
+
       <div class="card">
         <h2>Meta Mensal de Series</h2>
         <label>Mes (YYYY-MM) <input type="text" id="meta-s-mes" /></label>
@@ -64,11 +92,40 @@
         <label>Meta (minutos) <input type="number" id="meta-c-valor" value="30" min="0" step="0.5" /></label>
         <button class="btn" onclick="salvarMetaCardio()">Salvar Meta de Cardio</button>
       </div>
+
+      <div class="card">
+        <h2>Historico Recente & Backup</h2>
+        <div id="historico-list" class="historico-list"></div>
+        <div class="grid-2" style="margin-top:12px;">
+          <button class="btn" onclick="exportarBackup()">⬇ Exportar JSON</button>
+          <label class="btn file-btn">⬆ Importar JSON
+            <input type="file" accept=".json" onchange="importarBackup(event)" hidden />
+          </label>
+        </div>
+      </div>
     </section>
   </main>
 
+  <!-- MODAL CRONOMETRO DE DESCANSO -->
+  <div id="timer-modal" class="modal hidden">
+    <div class="card modal-card">
+      <div class="row-between">
+        <h2>Cronometro de Descanso</h2>
+        <button class="pill-btn" onclick="fecharTimerModal()">✕</button>
+      </div>
+      <div id="timer-display" class="timer-display">01:30</div>
+      <div class="grid-3">
+        <button class="btn" onclick="iniciarTimer(60)">60s</button>
+        <button class="btn" onclick="iniciarTimer(90)">90s</button>
+        <button class="btn" onclick="iniciarTimer(120)">120s</button>
+      </div>
+      <button class="btn" onclick="pararTimer()">Parar</button>
+    </div>
+  </div>
+
   <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="trocarAba('dashboard', this)">Dashboard</button>
+    <button class="nav-btn active" onclick="trocarAba('hoje', this)">Hoje</button>
+    <button class="nav-btn" onclick="trocarAba('dashboard', this)">Resumo</button>
     <button class="nav-btn" onclick="trocarAba('registrar', this)">Registrar</button>
     <button class="nav-btn" onclick="trocarAba('metas', this)">Metas</button>
   </nav>

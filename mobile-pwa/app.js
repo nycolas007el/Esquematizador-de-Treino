@@ -4,7 +4,86 @@ const GRUPOS = [
   "Ombro - Posterior", "Ombro - Anterior", "Ombro - Lateral", "Ombro - Trapezio"
 ];
 
+const METAS_PADRAO_UPPER_LOWER = {
+  "Quadriceps": 100, "Posterior": 100, "Gluteo": 100, "Panturrilha": 90, "Abdomem": 30,
+  "Peito": 70, "Costas": 70, "Biceps": 30, "Triceps": 30, "Antebraco": 15,
+  "Ombro - Anterior": 20, "Ombro - Lateral": 20, "Ombro - Posterior": 20, "Ombro - Trapezio": 0
+};
+
+const ROTINA_SEMANAL = {
+  "1": {
+    nome: "Segunda — Superior A",
+    itens: [
+      { grupo: "Peito", exercicio: "Supino Reto + Inclinado", series: 6 },
+      { grupo: "Costas", exercicio: "Puxada Frontal + Remada Curvada", series: 6 },
+      { grupo: "Ombro - Anterior", exercicio: "Desenvolvimento", series: 2 },
+      { grupo: "Ombro - Lateral", exercicio: "Elevacao Lateral", series: 2 },
+      { grupo: "Ombro - Posterior", exercicio: "Crucifixo Inverso", series: 2 },
+      { grupo: "Biceps", exercicio: "Rosca Direta", series: 3 },
+      { grupo: "Triceps", exercicio: "Triceps Corda", series: 3 },
+      { grupo: "Antebraco", exercicio: "Rosca Punho", series: 2 }
+    ]
+  },
+  "2": {
+    nome: "Terca — Inferior A",
+    itens: [
+      { grupo: "Quadriceps", exercicio: "Agachamento + Extensora", series: 9 },
+      { grupo: "Posterior", exercicio: "Stiff + Mesa Flexora", series: 9 },
+      { grupo: "Gluteo", exercicio: "Elevacao Pelvica + Abdutora", series: 9 },
+      { grupo: "Panturrilha", exercicio: "Panturrilha em Pe + Sentado", series: 8 },
+      { grupo: "Abdomem", exercicio: "Abdominal Supra", series: 3 }
+    ]
+  },
+  "3": {
+    nome: "Quarta — Superior B",
+    itens: [
+      { grupo: "Peito", exercicio: "Supino Inclinado + Crossover", series: 6 },
+      { grupo: "Costas", exercicio: "Remada Baixa + Puxada Triangulo", series: 6 },
+      { grupo: "Ombro - Anterior", exercicio: "Desenvolvimento Arnold", series: 2 },
+      { grupo: "Ombro - Lateral", exercicio: "Elevacao Lateral Polia", series: 2 },
+      { grupo: "Ombro - Posterior", exercicio: "Face Pull", series: 2 },
+      { grupo: "Biceps", exercicio: "Rosca Martelo", series: 3 },
+      { grupo: "Triceps", exercicio: "Triceps Frances", series: 3 },
+      { grupo: "Antebraco", exercicio: "Rosca Inversa", series: 2 }
+    ]
+  },
+  "4": {
+    nome: "Quinta — Inferior B",
+    itens: [
+      { grupo: "Quadriceps", exercicio: "Leg Press 45 + Extensora", series: 8 },
+      { grupo: "Posterior", exercicio: "Terra Romeno + Cadeira Flexora", series: 8 },
+      { grupo: "Gluteo", exercicio: "Bulgaro + Coice na Polia", series: 8 },
+      { grupo: "Panturrilha", exercicio: "Panturrilha no Leg Press", series: 7 },
+      { grupo: "Abdomem", exercicio: "Abdominal Infra", series: 3 }
+    ]
+  },
+  "5": {
+    nome: "Sexta — Superior C",
+    itens: [
+      { grupo: "Peito", exercicio: "Supino Maquina + Peck Deck", series: 6 },
+      { grupo: "Costas", exercicio: "Barra Fixa + Remada Unilateral", series: 6 },
+      { grupo: "Ombro - Anterior", exercicio: "Elevacao Frontal", series: 1 },
+      { grupo: "Ombro - Lateral", exercicio: "Elevacao Lateral", series: 1 },
+      { grupo: "Ombro - Posterior", exercicio: "Crucifixo Inverso", series: 1 },
+      { grupo: "Biceps", exercicio: "Rosca Scott", series: 2 },
+      { grupo: "Triceps", exercicio: "Triceps Testa", series: 2 }
+    ]
+  },
+  "6": {
+    nome: "Sabado — Inferior C",
+    itens: [
+      { grupo: "Quadriceps", exercicio: "Hack Machine + Afundo", series: 8 },
+      { grupo: "Posterior", exercicio: "Mesa Flexora + Flexora em Pe", series: 8 },
+      { grupo: "Gluteo", exercicio: "Elevacao Pelvica + Abdutora", series: 8 },
+      { grupo: "Panturrilha", exercicio: "Panturrilha em Pe + Sentado", series: 7 },
+      { grupo: "Abdomem", exercicio: "Prancha / Polia", series: 2 }
+    ]
+  }
+};
+
 const STORAGE_KEY = "esquematizador_treino_dados_v1";
+let timerInterval = null;
+let timerRestante = 90;
 
 function carregarDados() {
   const raw = localStorage.getItem(STORAGE_KEY);
@@ -21,13 +100,8 @@ function salvarDados(dados) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(dados));
 }
 
-function hojeISO() {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function mesISO(dataStr) {
-  return dataStr.slice(0, 7);
-}
+function hojeISO() { return new Date().toISOString().slice(0, 10); }
+function mesISO(dataStr) { return dataStr.slice(0, 7); }
 
 function semanaISO(dataStr) {
   const d = new Date(dataStr + "T00:00:00");
@@ -43,12 +117,75 @@ function preencherSelects() {
     const sel = document.getElementById(id);
     sel.innerHTML = GRUPOS.map((g) => `<option value="${g}">${g}</option>`).join("");
   });
+
+  const selDia = document.getElementById("dia-rotina");
+  selDia.innerHTML = Object.entries(ROTINA_SEMANAL)
+    .map(([k, v]) => `<option value="${k}">${v.nome}</option>`)
+    .join("");
+  const diaHoje = String(new Date().getDay());
+  selDia.value = ROTINA_SEMANAL[diaHoje] ? diaHoje : "1";
+
   const hoje = hojeISO();
   document.getElementById("reg-s-data").value = hoje;
   document.getElementById("reg-c-data").value = hoje;
   document.getElementById("meta-s-mes").value = mesISO(hoje);
   document.getElementById("meta-c-periodo").value = hoje;
   document.getElementById("periodo-atual").textContent = `${mesISO(hoje)} | ${semanaISO(hoje)}`;
+}
+
+function renderTreinoHoje() {
+  const dia = document.getElementById("dia-rotina").value;
+  const rotina = ROTINA_SEMANAL[dia];
+  const hoje = hojeISO();
+  const dados = carregarDados();
+
+  document.getElementById("rotina-desc").textContent = `Registre cada grupo com 1 toque ou conclua o dia inteiro (${hoje}).`;
+  document.getElementById("checklist-hoje").innerHTML = rotina.itens.map((item, idx) => {
+    const jaFeito = dados.registros_series.some(
+      (r) => r.data === hoje && r.grupo === item.grupo && r.series >= item.series
+    );
+    return `
+      <div class="check-item ${jaFeito ? "done" : ""}">
+        <div>
+          <strong>${item.grupo}</strong> — ${item.series} series
+          <div style="font-size:0.78rem;opacity:0.85">${item.exercicio}</div>
+        </div>
+        <button class="mini-btn" onclick="registrarItemHoje('${dia}', ${idx})">
+          ${jaFeito ? "✓ Feito" : "+ Registrar"}
+        </button>
+      </div>
+    `;
+  }).join("");
+}
+
+function registrarItemHoje(dia, idx) {
+  const item = ROTINA_SEMANAL[dia].itens[idx];
+  const dados = carregarDados();
+  dados.registros_series.push({
+    data: hojeISO(),
+    grupo: item.grupo,
+    exercicio: item.exercicio,
+    series: item.series
+  });
+  salvarDados(dados);
+  renderTreinoHoje();
+}
+
+function registrarTreinoCompletoHoje() {
+  const dia = document.getElementById("dia-rotina").value;
+  const hoje = hojeISO();
+  const dados = carregarDados();
+  ROTINA_SEMANAL[dia].itens.forEach((item) => {
+    dados.registros_series.push({
+      data: hoje,
+      grupo: item.grupo,
+      exercicio: item.exercicio,
+      series: item.series
+    });
+  });
+  salvarDados(dados);
+  renderTreinoHoje();
+  alert("Treino completo registrado no dia de hoje!");
 }
 
 function renderDashboard() {
@@ -85,6 +222,7 @@ function renderDashboard() {
 
   const metasMes = dados.metas_series_mensais[mes] || {};
   const totais = Object.fromEntries(GRUPOS.map((g) => [g, 0]));
+  let somaReal = 0, somaMeta = 0;
   dados.registros_series.forEach((r) => {
     if (r.data.startsWith(mes) && totais[r.grupo] !== undefined) {
       totais[r.grupo] += Number(r.series);
@@ -94,6 +232,8 @@ function renderDashboard() {
   document.getElementById("series-list").innerHTML = GRUPOS.map((g) => {
     const real = totais[g];
     const meta = Number(metasMes[g] || 0);
+    somaReal += real;
+    somaMeta += meta;
     const pct = meta > 0 ? Math.min(100, (real / meta) * 100) : 0;
     return `
       <div class="series-row">
@@ -102,6 +242,40 @@ function renderDashboard() {
       </div>
     `;
   }).join("");
+
+  document.getElementById("resumo-geral-series").textContent = `${somaReal} / ${somaMeta} series`;
+}
+
+function renderHistorico() {
+  const dados = carregarDados();
+  const ultimos = dados.registros_series
+    .map((r, idx) => ({ ...r, idx }))
+    .slice(-15)
+    .reverse();
+
+  document.getElementById("historico-list").innerHTML = ultimos.length
+    ? ultimos.map((r) => `
+        <div class="hist-item">
+          <span>${r.data} • <b>${r.grupo}</b> (${r.series}s)</span>
+          <button class="mini-btn" onclick="excluirRegistroSeries(${r.idx})">🗑</button>
+        </div>
+      `).join("")
+    : `<p class="muted-text">Nenhum registro ainda.</p>`;
+}
+
+function excluirRegistroSeries(idx) {
+  const dados = carregarDados();
+  dados.registros_series.splice(idx, 1);
+  salvarDados(dados);
+  renderHistorico();
+}
+
+function aplicarMetasUpperLower() {
+  const dados = carregarDados();
+  const mes = mesISO(hojeISO());
+  dados.metas_series_mensais[mes] = { ...METAS_PADRAO_UPPER_LOWER };
+  salvarDados(dados);
+  alert(`Metas do mes ${mes} carregadas com sucesso!`);
 }
 
 function salvarSeries() {
@@ -146,12 +320,66 @@ function salvarMetaCardio() {
   alert("Meta de cardio salva!");
 }
 
+function exportarBackup() {
+  const blob = new Blob([JSON.stringify(carregarDados(), null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `backup-treino-${hojeISO()}.json`;
+  a.click();
+}
+
+function importarBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      salvarDados(parsed);
+      renderHistorico();
+      alert("Backup importado com sucesso!");
+    } catch {
+      alert("Arquivo JSON invalido.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+// Cronometro de Descanso
+function abrirTimerModal() { document.getElementById("timer-modal").classList.remove("hidden"); }
+function fecharTimerModal() { document.getElementById("timer-modal").classList.add("hidden"); }
+function atualizarTimerDisplay() {
+  const m = String(Math.floor(timerRestante / 60)).padStart(2, "0");
+  const s = String(timerRestante % 60).padStart(2, "0");
+  document.getElementById("timer-display").textContent = `${m}:${s}`;
+}
+function iniciarTimer(segundos) {
+  pararTimer();
+  timerRestante = segundos;
+  atualizarTimerDisplay();
+  timerInterval = setInterval(() => {
+    timerRestante--;
+    atualizarTimerDisplay();
+    if (timerRestante <= 0) {
+      pararTimer();
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      alert("Descanso finalizado! Bora para a proxima serie.");
+    }
+  }, 1000);
+}
+function pararTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = null;
+}
+
 function trocarAba(aba, btn) {
   document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
   document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
   document.getElementById(`tab-${aba}`).classList.add("active");
   btn.classList.add("active");
+  if (aba === "hoje") renderTreinoHoje();
   if (aba === "dashboard") renderDashboard();
+  if (aba === "metas") renderHistorico();
 }
 
 if ("serviceWorker" in navigator) {
@@ -159,4 +387,5 @@ if ("serviceWorker" in navigator) {
 }
 
 preencherSelects();
+renderTreinoHoje();
 renderDashboard();
