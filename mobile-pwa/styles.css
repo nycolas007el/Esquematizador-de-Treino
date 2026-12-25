@@ -1,9 +1,9 @@
 :root {
-  --bg-60: #000080;      /* 60% Azul Escuro */
-  --surface-30: #007fff; /* 30% Azul Claro */
-  --accent-10: #4d4d4d;  /* 10% Cinza */
-  --text: #ffffff;
-  --muted: #e2e8f0;
+  --bg-60: #0a0a0a;      /* 60% Preto */
+  --surface-30: #1e2028; /* 30% Cinza Grafite */
+  --accent-10: #ffd700;  /* 10% Dourado Brilhante */
+  --text: #f8fafc;
+  --muted: #cbd5e1;
   --success: #10b981;
 }
 

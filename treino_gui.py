@@ -19,16 +19,16 @@ from treino_app import (
     salvar_dados,
 )
 
-# Paleta 60% / 30% / 10%: Azul Escuro (#000080), Azul Claro (#007fff), Cinza (#4d4d4d)
-BG_APP = "#000080"        # 60% - Fundo principal (Azul Escuro)
-BG_SIDEBAR = "#007fff"    # 30% - Sidebar e superficies secundarias (Azul Claro)
-BG_CARD = "#007fff"       # 30% - Cards (Azul Claro)
-BG_INPUT = "#000080"      # 60% - Campos de entrada (Azul Escuro)
-BORDER_COLOR = "#4d4d4d"  # 10% - Bordas e detalhes (Cinza)
-TEXT_PRIMARY = "#FFFFFF"
-TEXT_MUTED = "#E2E8F0"
-ACCENT = "#4d4d4d"        # 10% - Botoes e destaques (Cinza)
-ACCENT_HOVER = "#3A3A3A"
+# Paleta 60% / 30% / 10%: Preto (#0A0A0A), Cinza Grafite (#1E2028), Dourado Brilhante (#FFD700)
+BG_APP = "#0A0A0A"        # 60% - Fundo principal (Preto)
+BG_SIDEBAR = "#1E2028"    # 30% - Sidebar e superficies secundarias (Cinza Grafite)
+BG_CARD = "#1E2028"       # 30% - Cards (Cinza Grafite)
+BG_INPUT = "#0A0A0A"      # 60% - Campos de entrada (Preto)
+BORDER_COLOR = "#FFD700"  # 10% - Bordas e detalhes (Dourado Brilhante)
+TEXT_PRIMARY = "#F8FAFC"  # Texto principal nitido sobre cinza grafite
+TEXT_MUTED = "#CBD5E1"    # Texto secundario prata suave
+ACCENT = "#FFD700"        # 10% - Botoes e destaques (Dourado Brilhante)
+ACCENT_HOVER = "#FFE55C"
 SUCCESS = "#10B981"
 
 
@@ -68,7 +68,7 @@ class RoundedCard(tk.Canvas):
         bg_outer: str = BG_APP,
         bg_inner: str = BG_CARD,
         border: str = BORDER_COLOR,
-        radius: int = 16,
+        radius: int = 10,
         padx: int = 18,
         pady: int = 16,
     ) -> None:
@@ -92,13 +92,13 @@ class RoundedCard(tk.Canvas):
     def _on_resize(self, event: tk.Event) -> None:
         w, h = event.width, event.height
         self.delete("bg_shape")
-        if w > 4 and h > 4:
+        if w > 12 and h > 12:
             _draw_rounded_rect(
                 self,
                 2,
                 2,
-                w - 2,
-                h - 2,
+                w - 3,
+                h - 3,
                 self.radius,
                 fill=self.bg_inner,
                 outline=self.border,
@@ -106,8 +106,8 @@ class RoundedCard(tk.Canvas):
                 tags="bg_shape",
             )
             self.tag_lower("bg_shape")
-            self.itemconfigure(self._window_id, width=w - 4, height=h - 4)
-            self.coords(self._window_id, 2, 2)
+            self.itemconfigure(self._window_id, width=w - 12, height=h - 12)
+            self.coords(self._window_id, 6, 6)
 
 
 class RoundedButton(tk.Canvas):
@@ -254,6 +254,7 @@ class TreinoAppGUI(tk.Tk):
         ).pack(anchor="w", padx=6, pady=(2, 22))
 
         nav_itens = [
+            ("hoje", "Treino de Hoje"),
             ("dashboard", "Dashboard"),
             ("registrar", "Registrar Treino"),
             ("metas", "Configurar Metas"),
@@ -286,6 +287,7 @@ class TreinoAppGUI(tk.Tk):
         self.container = tk.Frame(self, bg=BG_APP)
         self.container.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(4, 24), pady=20)
 
+        self._criar_pagina_hoje()
         self._criar_pagina_dashboard()
         self._criar_pagina_registrar()
         self._criar_pagina_metas()
@@ -304,6 +306,135 @@ class TreinoAppGUI(tk.Tk):
 
         if chave == "dashboard":
             self._atualizar_dashboard()
+
+    # ---------------- TREINO DE HOJE ----------------
+    def _criar_pagina_hoje(self) -> None:
+        frame = tk.Frame(self.container, bg=BG_APP)
+        self.paginas["hoje"] = frame
+
+        tk.Label(
+            frame,
+            text="Treino de Hoje (Upper / Lower 6x)",
+            font=("Segoe UI", 20, "bold"),
+            fg=TEXT_PRIMARY,
+            bg=BG_APP,
+        ).pack(anchor="w", pady=(0, 14))
+
+        card = RoundedCard(frame, bg_outer=BG_APP, bg_inner=BG_CARD, radius=18)
+        card.pack(fill=tk.BOTH, expand=True)
+
+        self.rotinas_6x = {
+            "Segunda - Superior A": [
+                ("Peito", "Supino Reto + Inclinado", 6),
+                ("Costas", "Puxada Frontal + Remada", 6),
+                ("Ombro - Anterior", "Desenvolvimento", 2),
+                ("Ombro - Lateral", "Elevacao Lateral", 2),
+                ("Ombro - Posterior", "Crucifixo Inverso", 2),
+                ("Biceps", "Rosca Direta", 3),
+                ("Triceps", "Triceps Corda", 3),
+                ("Antebraco", "Rosca Punho", 2),
+            ],
+            "Terca - Inferior A": [
+                ("Quadriceps", "Agachamento + Extensora", 9),
+                ("Posterior", "Stiff + Mesa Flexora", 9),
+                ("Gluteo", "Elevacao Pelvica + Abdutora", 9),
+                ("Panturrilha", "Panturrilha em Pe + Sentado", 8),
+                ("Abdomem", "Abdominal Supra", 3),
+            ],
+            "Quarta - Superior B": [
+                ("Peito", "Supino Inclinado + Crossover", 6),
+                ("Costas", "Remada Baixa + Puxada Triangulo", 6),
+                ("Ombro - Anterior", "Desenvolvimento Arnold", 2),
+                ("Ombro - Lateral", "Elevacao Lateral Polia", 2),
+                ("Ombro - Posterior", "Face Pull", 2),
+                ("Biceps", "Rosca Martelo", 3),
+                ("Triceps", "Triceps Frances", 3),
+                ("Antebraco", "Rosca Inversa", 2),
+            ],
+            "Quinta - Inferior B": [
+                ("Quadriceps", "Leg Press 45 + Extensora", 8),
+                ("Posterior", "Terra Romeno + Cadeira Flexora", 8),
+                ("Gluteo", "Bulgaro + Coice na Polia", 8),
+                ("Panturrilha", "Panturrilha no Leg Press", 7),
+                ("Abdomem", "Abdominal Infra", 3),
+            ],
+            "Sexta - Superior C": [
+                ("Peito", "Supino Maquina + Peck Deck", 6),
+                ("Costas", "Barra Fixa + Remada Unilateral", 6),
+                ("Ombro - Anterior", "Elevacao Frontal", 1),
+                ("Ombro - Lateral", "Elevacao Lateral", 1),
+                ("Ombro - Posterior", "Crucifixo Inverso", 1),
+                ("Biceps", "Rosca Scott", 2),
+                ("Triceps", "Triceps Testa", 2),
+            ],
+            "Sabado - Inferior C": [
+                ("Quadriceps", "Hack Machine + Afundo", 8),
+                ("Posterior", "Mesa Flexora + Flexora em Pe", 8),
+                ("Gluteo", "Elevacao Pelvica + Abdutora", 8),
+                ("Panturrilha", "Panturrilha em Pe + Sentado", 7),
+                ("Abdomem", "Prancha / Polia", 2),
+            ],
+        }
+
+        self.hoje_combo = self._campo_combo(card.inner, "Dia da Rotina", list(self.rotinas_6x.keys()))
+        self.hoje_combo.bind("<<ComboboxSelected>>", lambda _e: self._render_lista_hoje())
+
+        self.hoje_lista_frame = tk.Frame(card.inner, bg=BG_CARD, pady=10)
+        self.hoje_lista_frame.pack(fill=tk.BOTH, expand=True)
+
+        RoundedButton(
+            card.inner,
+            "Concluir & Registrar Treino de Hoje",
+            self._acao_concluir_hoje,
+        ).pack(fill=tk.X, pady=(10, 0))
+        self._render_lista_hoje()
+
+    def _render_lista_hoje(self) -> None:
+        for w in self.hoje_lista_frame.winfo_children():
+            w.destroy()
+        dia = self.hoje_combo.get()
+        for grupo, exercicio, series in self.rotinas_6x.get(dia, []):
+            tk.Label(
+                self.hoje_lista_frame,
+                text=f"• {grupo}: {series} series  ({exercicio})",
+                font=("Segoe UI", 10),
+                fg=TEXT_PRIMARY,
+                bg=BG_CARD,
+                anchor="w",
+            ).pack(fill=tk.X, pady=3)
+
+    def _mostrar_alerta(self, titulo: str, mensagem: str) -> None:
+        """Exibe uma janela flutuante arredondada no tema do app."""
+        popup = tk.Toplevel(self)
+        popup.overrideredirect(True)
+        popup.configure(bg=BG_APP)
+        popup.transient(self)
+        popup.grab_set()
+
+        card = RoundedCard(popup, bg_outer=BG_APP, bg_inner=BG_CARD, radius=12, padx=22, pady=18)
+        card.pack(fill=tk.BOTH, expand=True)
+
+        tk.Label(
+            card.inner, text=titulo, font=("Segoe UI", 12, "bold"), fg=ACCENT, bg=BG_CARD
+        ).pack(anchor="w")
+        tk.Label(
+            card.inner, text=mensagem, font=("Segoe UI", 10), fg=TEXT_PRIMARY, bg=BG_CARD, wraplength=280
+        ).pack(anchor="w", pady=(6, 14))
+        RoundedButton(card.inner, "OK", popup.destroy, height=34, radius=10).pack(fill=tk.X)
+
+        popup.update_idletasks()
+        pw, ph = popup.winfo_reqwidth(), popup.winfo_reqheight()
+        px = self.winfo_x() + (self.winfo_width() - pw) // 2
+        py = self.winfo_y() + (self.winfo_height() - ph) // 2
+        popup.geometry(f"{pw}x{ph}+{px}+{py}")
+
+    def _acao_concluir_hoje(self) -> None:
+        dia = self.hoje_combo.get()
+        hoje_str = chave_dia(self.data_ref)
+        for grupo, exercicio, series in self.rotinas_6x.get(dia, []):
+            registrar_series(self.dados, hoje_str, grupo, exercicio, series)
+        salvar_dados(self.dados)
+        self._mostrar_alerta("Sucesso", f"{dia} registrado com sucesso!")
 
     # ---------------- DASHBOARD ----------------
     def _criar_pagina_dashboard(self) -> None:
@@ -493,10 +624,10 @@ class TreinoAppGUI(tk.Tk):
                 int(self.reg_s_qtd.get().strip()),
             )
             salvar_dados(self.dados)
-            messagebox.showinfo("Sucesso", "Series registradas com sucesso!")
+            self._mostrar_alerta("Sucesso", "Series registradas com sucesso!")
             self.reg_s_exercicio.delete(0, tk.END)
         except ValueError as err:
-            messagebox.showerror("Erro", str(err))
+            self._mostrar_alerta("Erro", str(err))
 
     def _acao_registrar_cardio(self) -> None:
         try:
@@ -507,9 +638,9 @@ class TreinoAppGUI(tk.Tk):
                 float(self.reg_c_valor.get().strip()),
             )
             salvar_dados(self.dados)
-            messagebox.showinfo("Sucesso", "Cardio registrado com sucesso!")
+            self._mostrar_alerta("Sucesso", "Cardio registrado com sucesso!")
         except ValueError as err:
-            messagebox.showerror("Erro", str(err))
+            self._mostrar_alerta("Erro", str(err))
 
     # ---------------- METAS ----------------
     def _criar_pagina_metas(self) -> None:
@@ -576,9 +707,9 @@ class TreinoAppGUI(tk.Tk):
                 int(self.meta_s_valor.get().strip()),
             )
             salvar_dados(self.dados)
-            messagebox.showinfo("Sucesso", "Meta mensal de series salva!")
+            self._mostrar_alerta("Sucesso", "Meta mensal de series salva!")
         except ValueError as err:
-            messagebox.showerror("Erro", str(err))
+            self._mostrar_alerta("Erro", str(err))
 
     def _acao_meta_cardio(self) -> None:
         try:
@@ -589,9 +720,9 @@ class TreinoAppGUI(tk.Tk):
                 float(self.meta_c_valor.get().strip()),
             )
             salvar_dados(self.dados)
-            messagebox.showinfo("Sucesso", "Meta de cardio salva!")
+            self._mostrar_alerta("Sucesso", "Meta de cardio salva!")
         except ValueError as err:
-            messagebox.showerror("Erro", str(err))
+            self._mostrar_alerta("Erro", str(err))
 
     # ---------------- HELPERS DE UI ----------------
     def _campo_texto(self, parent: tk.Widget, label: str, valor_inicial: str) -> tk.Entry:
